@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnglishPro - Belajar Bahasa Inggris Interaktif</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    
+    * {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .gradient-bg {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+    }
+    
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.4s ease-in-out;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .quiz-option {
+        transition: all 0.2s ease;
+    }
+    
+    .quiz-option:hover {
+        transform: translateX(4px);
+    }
+    
+    .quiz-option.correct {
+        background-color: #dcfce7 !important;
+        border-color: #22c55e !important;
+    }
+    
+    .quiz-option.wrong {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+    }
+    
+    .progress-ring {
+        transition: stroke-dashoffset 0.5s ease;
+    }
+    
+    @media (max-width: 640px) {
+        .tab-btn-text {
+            display: none;
+        }
+    }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-language text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold">EnglishPro</h1>
+                        <p class="text-xs sm:text-sm text-white/80">Belajar Bahasa Inggris Step by Step</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="text-right">
+                        <p class="text-xs text-white/80">Progress Kamu</p>
+                        <p class="text-sm sm:text-base font-semibold"><span id="progress-text">0</span>/7 Topik</p>
+                    </div>
+                    <div class="relative w-12 h-12 sm:w-14 sm:h-14">
+                        <svg class="transform -rotate-90" width="56" height="56">
+                            <circle cx="28" cy="28" r="24" stroke="rgba(255,255,255,0.2)" stroke-width="4" fill="none"/>
+                            <circle id="progress-ring" cx="28" cy="28" r="24" stroke="white" stroke-width="4" fill="none"
+                                stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round" class="progress-ring"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center text-xs sm:text-sm font-bold">
+                            <span id="progress-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="bg-white border-b border-slate-200 sticky top-[76px] sm:top-[84px] z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6">
+            <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-3 scrollbar-hide" id="tab-container">
+                <button onclick="switchTab(0)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">1</span>
+                    <span class="tab-btn-text">Kalimat Bersarang</span>
+                </button>
+                <button onclick="switchTab(1)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">2</span>
+                    <span class="tab-btn-text">Kata Ganti</span>
+                </button>
+                <button onclick="switchTab(2)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">3</span>
+                    <span class="tab-btn-text">Tenses</span>
+                </button>
+                <button onclick="switchTab(3)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">4</span>
+                    <span class="tab-btn-text">Verb, Adv, Adj</span>
+                </button>
+                <button onclick="switchTab(4)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">5</span>
+                    <span class="tab-btn-text">Verb 1,2,3</span>
+                </button>
+                <button onclick="switchTab(5)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">6</span>
+                    <span class="tab-btn-text">Kalimat Tenses</span>
+                </button>
+                <button onclick="switchTab(6)" class="tab-btn flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">7</span>
+                    <span class="tab-btn-text">Lanjutan</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- Topic 1: Kalimat Bersarang -->
+        <div id="topic-0" class="tab-content active">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">1. Kalimat Bersarang</h2>
+                                <p class="text-slate-600">Kalimat majemuk kompleks dengan klausa utama + klausa tambahan</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4 text-slate-700">
+                            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg">
+                                <p class="font-semibold text-indigo-900 mb-1">Pengertian</p>
+                                <p class="text-sm sm:text-base">Kalimat bersarang adalah gabungan 2 kalimat atau lebih dengan kata penghubung seperti: that, which, who, because, although, if.</p>
+                            </div>
+                            
+                            <div>
+                                <h3 class="font-semibold text-lg mb-3">Contoh Kalimat:</h3>
+                                <div class="space-y-3">
+                                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                        <p class="font-medium text-indigo-600">I know <span class="bg-yellow-200 px-1 rounded">that</span> you are tired.</p>
+                                        <p class="text-sm text-slate-600 mt-1">Aku tahu bahwa kamu lelah.</p>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                        <p class="font-medium text-indigo-600">The book <span class="bg-yellow-200 px-1 rounded">which</span> I bought is expensive.</p>
+                                        <p class="text-sm text-slate-600 mt-1">Buku yang aku beli itu mahal.</p>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                        <p class="font-medium text-indigo-600">She is happy <span class="bg-yellow-200 px-1 rounded">because</span> she passed the exam.</p>
+                                        <p class="text-sm text-slate-600 mt-1">Dia senang karena dia lulus ujian.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                            Latihan Soal
+                        </h3>
+                        <div class="space-y-4" id="quiz-0">
+                            <div class="quiz-item" data-answer="b">
+                                <p class="font-medium mb-3">1. Pilih kalimat bersarang yang benar:</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) I am happy.</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) I think that he is smart.</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) She runs fast.</button>
+                                </div>
+                            </div>
+                            <div class="quiz-item" data-answer="a">
+                                <p class="font-medium mb-3 mt-6">2. Kata penghubung yang tepat: "The man ___ lives next door is a doctor"</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) who</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) because</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) that is</button>
+                                </div>
+                            </div>
+                        <button onclick="checkQuiz(0)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-0" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            Tips Belajar
+                        </h3>
+                        <ul class="space-y-2 text-sm text-white/90">
+                            <li class="flex gap-2"><i class="fa-solid fa-check mt-1"></i><span>Temukan kata penghubung dalam kalimat</span></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check mt-1"></i><span>Kalimat bersarang punya 2 subjek + 2 kata kerja</span></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check mt-1"></i><span>Latih dengan menggabungkan 2 kalimat sederhana</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic 2: Kata Ganti Orang -->
+        <div id="topic-1" class="tab-content">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">2. Kata Ganti Orang</h2>
+                                <p class="text-slate-600">I, You, We, They, He, She, It - Subject Pronouns</p>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm sm:text-base">
+                                <thead class="bg-indigo-50">
+                                    <tr>
+                                        <th class="p-3 text-left font-semibold">Pronoun</th>
+                                        <th class="p-3 text-left font-semibold">Arti</th>
+                                        <th class="p-3 text-left font-semibold">Contoh</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">I</td><td class="p-3">Saya</td><td class="p-3">I am a student</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">You</td><td class="p-3">Kamu</td><td class="p-3">You are kind</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">We</td><td class="p-3">Kita/Kami</td><td class="p-3">We study together</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">They</td><td class="p-3">Mereka</td><td class="p-3">They play football</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">He</td><td class="p-3">Dia (L)</td><td class="p-3">He is a doctor</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">She</td><td class="p-3">Dia (P)</td><td class="p-3">She is beautiful</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-indigo-600">It</td><td class="p-3">Itu (Benda)</td><td class="p-3">It is a cat</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                            Latihan Soal
+                        </h3>
+                        <div class="space-y-4" id="quiz-1">
+                            <div class="quiz-item" data-answer="c">
+                                <p class="font-medium mb-3">1. "___ are my best friends" (untuk 2 temanmu)</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) He</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) She</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) They</button>
+                                </div>
+                            </div>
+                            <div class="quiz-item" data-answer="b">
+                                <p class="font-medium mb-3 mt-6">2. Kata ganti untuk "My sister" adalah...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) He</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) She</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) It</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="checkQuiz(1)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-1" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3">💡 Cara Cepat Hafal</h3>
+                        <p class="text-sm text-white/90 mb-3">Kelompokkan jadi: Saya(I), Kamu(You), Kita(We), Mereka(They), Dia Laki(He), Dia Perempuan(She), Benda/Hewan(It)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic 3: Tenses -->
+        <div id="topic-2" class="tab-content">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">3. Tujuan & Fungsi Tenses</h2>
+                                <p class="text-slate-600">Tenses = Penanda waktu dalam Bahasa Inggris</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-200">
+                                <h3 class="font-bold text-lg text-blue-900 mb-2">🟢 Present Tense</h3>
+                                <p class="text-sm mb-2"><strong>Fungsi:</strong> Kebiasaan, fakta, kejadian sekarang</p>
+                                <p class="text-sm bg-white/60 p-2 rounded"><strong>Contoh:</strong> I eat rice every day. (Aku makan nasi setiap hari)</p>
+                            </div>
+                            <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-5 rounded-xl border border-amber-200">
+                                <h3 class="font-bold text-lg text-amber-900 mb-2">🟡 Past Tense</h3>
+                                <p class="text-sm mb-2"><strong>Fungsi:</strong> Kejadian yang sudah selesai di masa lalu</p>
+                                <p class="text-sm bg-white/60 p-2 rounded"><strong>Contoh:</strong> I ate rice yesterday. (Aku makan nasi kemarin)</p>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-xl border border-green-200">
+                                <h3 class="font-bold text-lg text-green-900 mb-2">🟢 Future Tense</h3>
+                                <p class="text-sm mb-2"><strong>Fungsi:</strong> Rencana atau prediksi masa depan</p>
+                                <p class="text-sm bg-white/60 p-2 rounded"><strong>Contoh:</strong> I will eat rice tomorrow. (Aku akan makan nasi besok)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4">Latihan Soal</h3>
+                        <div class="space-y-4" id="quiz-2">
+                            <div class="quiz-item" data-answer="a">
+                                <p class="font-medium mb-3">1. Untuk menceritakan kebiasaan, gunakan tenses...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) Present</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) Past</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) Future</button>
+                                </div>
+                            <div class="quiz-item" data-answer="c">
+                                <p class="font-medium mb-3 mt-6">2. "She will go to Bali next month" adalah contoh...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) Present Tense</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) Past Tense</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) Future Tense</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="checkQuiz(2)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-2" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3">⏰ Kata Kunci Waktu</h3>
+                        <div class="text-sm space-y-2">
+                            <p><strong>Present:</strong> always, usually, every day</p>
+                            <p><strong>Past:</strong> yesterday, last week, ago</p>
+                            <p><strong>Future:</strong> tomorrow, next week, will</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic 4: Verb, Adverb, Adjective -->
+        <div id="topic-3" class="tab-content">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-shapes"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">4. Bedakan Verb, Adverb, Adjective</h2>
+                                <p class="text-slate-600">3 jenis kata paling penting dalam Bahasa Inggris</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-red-50 border-2 border-red-200 p-5 rounded-xl">
+                                <h3 class="font-bold text-lg text-red-900 mb-2">1. VERB (Kata Kerja)</h3>
+                                <p class="text-sm mb-2"><strong>Fungsi:</strong> Menunjukkan aksi/keadaan</p>
+                                <p class="text-sm bg-white p-2 rounded"><strong>Contoh:</strong> run, eat, study, is, are, was</p>
+                                <p class="text-xs mt-2 text-red-700">→ She <span class="font-bold">runs</span> every morning</p>
+                            </div>
+                            <div class="bg-blue-50 border-2 border-blue-200 p-5 rounded-xl">
+                                <h3 class="font-bold text-lg text-blue-900 mb-2">2. ADJECTIVE (Kata Sifat)</h3>
+                                <p class="text-sm mb-2"><strong>Fungsi:</strong> Menjelaskan kata benda</p>
+                                <p class="text-sm bg-white p-2 rounded"><strong>Contoh:</strong> beautiful, tall, smart, happy</p>
+                                <p class="text-xs mt-2 text-blue-700">→ She is a <span class="font-bold">beautiful</span> girl</p>
+                            </div>
+                            <div class="bg-green-50 border-2 border-green-200 p-5 rounded-xl">
+                                <h3 class="font-bold text-lg text-green-900 mb-2">3. ADVERB (Kata Keterangan)</h3>
+                                <p class="text-sm mb-2"><strong>Fungsi:</strong> Menjelaskan kata kerja/sifat</p>
+                                <p class="text-sm bg-white p-2 rounded"><strong>Contoh:</strong> quickly, very, always, well</p>
+                                <p class="text-xs mt-2 text-green-700">→ She runs <span class="font-bold">quickly</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4">Latihan Soal</h3>
+                        <div class="space-y-4" id="quiz-3">
+                            <div class="quiz-item" data-answer="b">
+                                <p class="font-medium mb-3">1. Dalam kalimat "He is very tall", kata "tall" adalah...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) Verb</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) Adjective</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) Adverb</button>
+                                </div>
+                            </div>
+                            <div class="quiz-item" data-answer="c">
+                                <p class="font-medium mb-3 mt-6">2. Kata "quickly" dalam "She speaks quickly" adalah...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) Verb</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) Adjective</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) Adverb</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="checkQuiz(3)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-3" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3">🎯 Rumus Cepat</h3>
+                        <div class="text-sm space-y-2 text-white/90">
+                            <p><strong>Verb:</strong> Apa yang dilakukan?</p>
+                            <p><strong>Adjective:</strong> Seperti apa bendanya?</p>
+                            <p><strong>Adverb:</strong> Bagaimana caranya?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic 5: Verb 1, 2, 3 -->
+        <div id="topic-4" class="tab-content">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-list-ol"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">5. Verb 1, 2, 3</h2>
+                                <p class="text-slate-600">Present, Past, Past Participle</p>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-indigo-50">
+                                    <tr>
+                                        <th class="p-3 text-left font-semibold">V1 (Present)</th>
+                                        <th class="p-3 text-left font-semibold">V2 (Past)</th>
+                                        <th class="p-3 text-left font-semibold">V3 (Past Participle)</th>
+                                        <th class="p-3 text-left font-semibold">Arti</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium">go</td><td class="p-3">went</td><td class="p-3">gone</td><td class="p-3">pergi</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium">eat</td><td class="p-3">ate</td><td class="p-3">eaten</td><td class="p-3">makan</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium">write</td><td class="p-3">wrote</td><td class="p-3">written</td><td class="p-3">menulis</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium">see</td><td class="p-3">saw</td><td class="p-3">seen</td><td class="p-3">melihat</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium">take</td><td class="p-3">took</td><td class="p-3">taken</td><td class="p-3">mengambil</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-green-600">play</td><td class="p-3 text-green-600">played</td><td class="p-3 text-green-600">played</td><td class="p-3">bermain</td></tr>
+                                    <tr class="hover:bg-slate-50"><td class="p-3 font-medium text-green-600">study</td><td class="p-3 text-green-600">studied</td><td class="p-3 text-green-600">studied</td><td class="p-3">belajar</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3">* Kata berwarna hijau = Regular Verb (tambah -ed)</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4">Latihan Soal</h3>
+                        <div class="space-y-4" id="quiz-4">
+                            <div class="quiz-item" data-answer="b">
+                                <p class="font-medium mb-3">1. Verb 2 dari "write" adalah...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) writed</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) wrote</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) written</button>
+                                </div>
+                            </div>
+                            <div class="quiz-item" data-answer="a">
+                                <p class="font-medium mb-3 mt-6">2. Verb 3 dari "eat" adalah...</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) eaten</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) ate</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) eating</button>
+                                </div>
+                            </div>
+                        <button onclick="checkQuiz(4)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-4" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3">📚 Kategori Verb</h3>
+                        <div class="text-sm space-y-2 text-white/90">
+                            <p><strong>Regular:</strong> play→played→played</p>
+                            <p><strong>Irregular:</strong> go→went→gone</p>
+                            <p class="text-xs mt-3">Tip: Hafal 10 irregular verb per hari!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic 6: 1 Kalimat Bertenses -->
+        <div id="topic-5" class="tab-content">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-message"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">6. 1 Kalimat Bertenses</h2>
+                                <p class="text-slate-600">Membuat kalimat lengkap sesuai waktu</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 p-5 rounded-xl border-l-4 border-blue-500">
+                                <h3 class="font-bold text-blue-900 mb-3">Simple Present (+)</h3>
+                                <p class="text-sm mb-2"><strong>Rumus:</strong> S + V1 (+ s/es) + O</p>
+                                <div class="bg-white p-3 rounded text-sm">
+                                    <p>• I <span class="text-blue-600 font-semibold">play</span> football</p>
+                                    <p>• She <span class="text-blue-600 font-semibold">plays</span> football (He/She/It + s/es)</p>
+                                </div>
+                            <div class="bg-amber-50 p-5 rounded-xl border-l-4 border-amber-500">
+                                <h3 class="font-bold text-amber-900 mb-3">Simple Past (+)</h3>
+                                <p class="text-sm mb-2"><strong>Rumus:</strong> S + V2 + O</p>
+                                <div class="bg-white p-3 rounded text-sm">
+                                    <p>• I <span class="text-amber-600 font-semibold">played</span> football yesterday</p>
+                                    <p>• She <span class="text-amber-600 font-semibold">went</span> to school</p>
+                                </div>
+                            </div>
+                            <div class="bg-green-50 p-5 rounded-xl border-l-4 border-green-500">
+                                <h3 class="font-bold text-green-900 mb-3">Simple Future (+)</h3>
+                                <p class="text-sm mb-2"><strong>Rumus:</strong> S + will + V1 + O</p>
+                                <div class="bg-white p-3 rounded text-sm">
+                                    <p>• I <span class="text-green-600 font-semibold">will play</span> football tomorrow</p>
+                                    <p>• She <span class="text-green-600 font-semibold">will go</span> to Bali</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4">Latihan Soal</h3>
+                        <div class="space-y-4" id="quiz-5">
+                            <div class="quiz-item" data-answer="c">
+                                <p class="font-medium mb-3">1. Kalimat past tense yang benar:</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) I go to school yesterday</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) I will go to school yesterday</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) I went to school yesterday</button>
+                                </div>
+                            </div>
+                            <div class="quiz-item" data-answer="a">
+                                <p class="font-medium mb-3 mt-6">2. "She ___ English every day" (Present)</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) studies</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) study</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) studied</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="checkQuiz(5)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-5" class="mt-4 hidden"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3">⚠️ Penting!</h3>
+                        <div class="text-sm space-y-2 text-white/90">
+                            <p>He/She/It + V1 harus tambah <strong>s/es</strong></p>
+                            <p>I/You/We/They + V1 biasa</p>
+                            <p class="text-xs mt-2">Contoh: She runs, They run</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic 7: Kalimat Bersarang Bertenses -->
+        <div id="topic-6" class="tab-content">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-white shrink-0">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">7. Kalimat Bersarang Bertenses</h2>
+                                <p class="text-slate-600">Gabungan topik 1-6: Kalimat kompleks dengan tenses</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg mb-6">
+                            <p class="font-semibold text-indigo-900 mb-1">Konsep Utama</p>
+                            <p class="text-sm">Gabungkan kalimat bersarang (topik 1) dengan aturan tenses (topik 6). Perhatikan verb di setiap klausa!</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <h3 class="font-semibold text-slate-900 mb-2">Contoh 1: Present + Present</h3>
+                                <p class="text-indigo-600 font-medium mb-1">I know that she <span class="bg-yellow-200 px-1 rounded">studies</span> hard.</p>
+                                <p class="text-sm text-slate-600">Aku tahu bahwa dia belajar dengan giat.</p>
+                                <p class="text-xs text-slate-500 mt-2">→ Kedua verb pakai present: know, studies</p>
+                            </div>
+                            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <h3 class="font-semibold text-slate-900 mb-2">Contoh 2: Past + Past</h3>
+                                <p class="text-indigo-600 font-medium mb-1">She said that he <span class="bg-yellow-200 px-1 rounded">went</span> to Jakarta.</p>
+                                <p class="text-sm text-slate-600">Dia bilang bahwa dia pergi ke Jakarta.</p>
+                                <p class="text-xs text-slate-500 mt-2">→ Kedua verb pakai past: said, went</p>
+                            </div>
+                            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <h3 class="font-semibold text-slate-900 mb-2">Contoh 3: Present + Future</h3>
+                                <p class="text-indigo-600 font-medium mb-1">I think that she <span class="bg-yellow-200 px-1 rounded">will come</span> tomorrow.</p>
+                                <p class="text-sm text-slate-600">Aku pikir bahwa dia akan datang besok.</p>
+                                <p class="text-xs text-slate-500 mt-2">→ Present + Future: think, will come</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                        <h3 class="text-xl font-bold mb-4">Latihan Final 🏆</h3>
+                        <div class="space-y-4" id="quiz-6">
+                            <div class="quiz-item" data-answer="b">
+                                <p class="font-medium mb-3">1. Pilih kalimat yang benar:</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) I know that she go to school</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) I know that she goes to school</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) I know that she going to school</button>
+                                </div>
+                            </div>
+                            <div class="quiz-item" data-answer="a">
+                                <p class="font-medium mb-3 mt-6">2. "He told me that he ___ the exam yesterday"</p>
+                                <div class="space-y-2">
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">a) passed</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">b) pass</button>
+                                    <button class="quiz-option w-full text-left p-3 rounded-lg border-2 border-slate-200 hover:border-indigo-300 bg-white">c) will pass</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="checkQuiz(6)" class="mt-6 w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                            Cek Jawaban
+                        </button>
+                        <div id="quiz-result-6" class="mt-4 hidden"></div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-lg p-8 text-white text-center">
+                        <i class="fa-solid fa-trophy text-5xl mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2">Selamat!</h3>
+                        <p class="text-white/90">Kamu sudah menyelesaikan 7 topik utama Bahasa Inggris. Terus berlatih ya! 💪</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-green-500 to-teal-600 rounded-2xl shadow-sm p-6 text-white">
+                        <h3 class="font-bold text-lg mb-3">🎓 Master Tips</h3>
+                        <ul class="space-y-2 text-sm text-white/90">
+                            <li class="flex gap-2"><i class="fa-solid fa-star mt-1 text-xs"></i><span>Cek verb di klausa utama & klausa kedua</span></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-star mt-1 text-xs"></i><span>Pastikan tenses konsisten/masuk akal</span></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-star mt-1 text-xs"></i><span>She/He/It + s/es di present tense</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between items-center mt-8 gap-4">
+            <button id="prev-btn" onclick="prevTopic()" class="flex items-center gap-2 px-5 py-3 bg-white border-2 border-slate-300 hover:border-indigo-400 text-slate-700 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="hidden sm:inline">Sebelumnya</span>
+            </button>
+            <span class="text-sm text-slate-500">Topik <span id="current-topic">1</span> dari 7</span>
+            <button id="next-btn" onclick="nextTopic()" class="flex items-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm hover:shadow">
+                <span class="hidden sm:inline">Selanjutnya</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 bg-slate-900 text-slate-400 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center text-sm">
+            <p>© 2024 EnglishPro. Dibuat untuk membantu kamu belajar Bahasa Inggris dengan mudah.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentTopic = 0;
+        let completedTopics = new Set();
+        const totalTopics = 7;
+
+        function switchTab(index) {
+            currentTopic = index;
+            document.querySelectorAll('.tab-content').forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    btn.querySelector('span').classList.add('bg-white/20');
+                    btn.querySelector('span').classList.remove('bg-slate-200');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                    btn.querySelector('span').classList.remove('bg-white/20');
+                    btn.querySelector('span').classList.add('bg-slate-200');
+                }
+            });
+
+            document.getElementById('current-topic').textContent = index + 1;
+            document.getElementById('prev-btn').disabled = index === 0;
+            document.getElementById('next-btn').disabled = index === totalTopics - 1;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextTopic() {
+            if (currentTopic < totalTopics - 1) {
+                switchTab(currentTopic + 1);
+            }
+        }
+
+        function prevTopic() {
+            if (currentTopic > 0) {
+                switchTab(currentTopic - 1);
+            }
+        }
+
+        function updateProgress() {
+            const progress = (completedTopics.size / totalTopics) * 100;
+            const circumference = 2 * Math.PI * 24;
+            const offset = circumference - (progress / 100) * circumference;
+            
+            document.getElementById('progress-ring').style.strokeDashoffset = offset;
+            document.getElementById('progress-text').textContent = completedTopics.size;
+            document.getElementById('progress-percent').textContent = Math.round(progress) + '%';
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('quiz-option')) {
+                const quizItem = e.target.closest('.quiz-item');
+                const options = quizItem.querySelectorAll('.quiz-option');
+                options.forEach(opt => {
+                    opt.classList.remove('bg-indigo-50', 'border-indigo-400');
+                    opt.style.pointerEvents = 'auto';
+                });
+                e.target.classList.add('bg-indigo-50', 'border-indigo-400');
+            }
+        });
+
+        function checkQuiz(topicIndex) {
+            const quizContainer = document.getElementById(`quiz-${topicIndex}`);
+            const quizItems = quizContainer.querySelectorAll('.quiz-item');
+            let correct = 0;
+            let total = quizItems.length;
+
+            quizItems.forEach(item => {
+                const correctAnswer = item.dataset.answer;
+                const options = item.querySelectorAll('.quiz-option');
+                let selectedOption = null;
+
+                options.forEach((opt, idx) => {
+                    const optionLetter = String.fromCharCode(97 + idx);
+                    if (opt.classList.contains('bg-indigo-50')) {
+                        selectedOption = optionLetter;
+                    }
+                });
+
+                options.forEach((opt, idx) => {
+                    const optionLetter = String.fromCharCode(97 + idx);
+                    opt.style.pointerEvents = 'none';
+                    if (optionLetter === correctAnswer) {
+                        opt.classList.add('correct');
+                        if (selectedOption === correctAnswer) correct++;
+                    } else if (optionLetter === selectedOption) {
+                        opt.classList.add('wrong');
+                    }
+                });
+            });
+
+            const resultDiv = document.getElementById(`quiz-result-${topicIndex}`);
+            resultDiv.classList.remove('hidden');
+            
+            if (correct === total) {
+                resultDiv.innerHTML = `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-green-600 text-xl"></i>
+                        <div>
+                            <p class="font-semibold text-green-900">Sempurna! 🎉</p>
+                            <p class="text-sm text-green-700">Kamu menjawab semua dengan benar (${correct}/${total})</p>
+                        </div>
+                    </div>
+                `;
+                completedTopics.add(topicIndex);
+                updateProgress();
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-info text-amber-600 text-xl"></i>
+                        <div>
+                            <p class="font-semibold text-amber-900">Hampir benar!</p>
+                            <p class="text-sm text-amber-700">Skor kamu: ${correct}/${total}. Coba lagi ya!</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Init
+        switchTab(0);
+        updateProgress();
+    </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
